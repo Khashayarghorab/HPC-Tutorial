@@ -4,6 +4,10 @@ Autoregressive language models estimate distributions over the next token. Durin
 
 ## Choose the right method
 
+![Next-token inference loop from tokenization through decoding](../assets/training/next-token.png)
+
+*Autoregressive generation repeatedly estimates a token distribution and selects a next token.*
+
 | Method | Changes weights? | Use case |
 | --- | --- | --- |
 | Prompting | No | Clarify the task or output format |
@@ -14,6 +18,14 @@ Autoregressive language models estimate distributions over the next token. Durin
 SFT can improve behavior on a task, but it does not guarantee factual accuracy or replace a retrieval system. In high-consequence settings, independently evaluate all model outputs and require human review.
 
 ## Training phases
+
+![Frozen weight matrix plus two trainable low-rank matrices](../assets/training/lora.png)
+
+*Standard LoRA approximates the weight update with a product of two small matrices.*
+
+![Full fine-tuning, LoRA and QLoRA compared](../assets/training/quantization.png)
+
+*The provided training scripts use standard LoRA; QLoRA is a conceptual comparison.*
 
 ```mermaid
 flowchart LR

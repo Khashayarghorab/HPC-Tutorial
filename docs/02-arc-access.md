@@ -4,6 +4,10 @@ ARC is operated by Research Computing Services (RCS). You need an eligible, appr
 
 ## Connection
 
+![Connection flow from workstation to compute node through SSH and Slurm](../assets/hpc/arc-access.png)
+
+*Illustrative access and resource-allocation workflow; use current RCS instructions.*
+
 Use a supported SSH client (Windows OpenSSH/WSL, macOS Terminal, or Linux). Off campus, follow the university's [connection and VPN instructions](https://rcs.ucalgary.ca/Connecting_to_RCS_HPC_Systems).
 
 ```bash
@@ -28,6 +32,10 @@ rsync -avP --exclude '.git' --exclude '.venv' --exclude 'outputs' \
 Use SFTP or scp if rsync is unavailable. Never move restricted data to a personal notebook service or repository without authorization. See the [RCS data transfer guidance](https://rcs.ucalgary.ca/How_to_transfer_data).
 
 ## Filesystems and retention
+
+![Comparison of home, project, scratch and archive storage](../assets/hpc/storage.png)
+
+*Place files according to their lifetime, required access and institutional policy.*
 
 | Storage | What belongs there |
 | --- | --- |

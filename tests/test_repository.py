@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+import struct
 import unittest
 from urllib.parse import unquote
 import zipfile
@@ -25,13 +26,29 @@ class RepositoryTests(unittest.TestCase):
 
     def test_relative_document_links(self):
         paths = [ROOT / "README.md", ROOT / "CHANGELOG.md", *ROOT.glob("docs/*.md"),
-                 *ROOT.glob("notebooks/README.md"), *ROOT.glob("slides/README.md")]
+                 *ROOT.glob("notebooks/README.md"), *ROOT.glob("slides/README.md"),
+                 ROOT / "assets/README.md"]
         for path in paths:
             for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
                 if target.startswith(("https://", "http://", "#", "mailto:")):
                     continue
                 local = unquote(target.split("#", 1)[0])
                 self.assertTrue((path.parent / local).exists(), f"{path}: {target}")
+
+    def test_illustrations_are_valid_and_embedded(self):
+        assets = set((ROOT / "assets").rglob("*.png"))
+        self.assertEqual(len(assets), 32)
+        referenced = set()
+        for doc in [ROOT / "README.md", *ROOT.glob("docs/*.md")]:
+            for target in re.findall(r"!\[[^\]]+\]\(([^)]+\.png)\)", doc.read_text(encoding="utf-8")):
+                referenced.add((doc.parent / unquote(target)).resolve())
+        self.assertEqual(referenced, {p.resolve() for p in assets})
+        for asset in assets:
+            header = asset.read_bytes()[:24]
+            self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n", asset.name)
+            self.assertEqual(header[12:16], b"IHDR", asset.name)
+            width, height = struct.unpack(">II", header[16:24])
+            self.assertEqual((width, height), (1500, 410 if asset.name == "banner.png" else 780))
 
     def test_slide_archives(self):
         slides = sorted((ROOT / "slides").glob("*.pptx"))

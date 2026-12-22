@@ -4,3 +4,5 @@
 *.py text eol=lf
 *.ipynb text eol=lf
 *.pptx binary
+
+*.png binary

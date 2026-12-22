@@ -4,20 +4,18 @@ Good datasets are the foundation of reproducible fine-tuning. This module develo
 
 ## A. Document-based question-answer generation
 
-```mermaid
-flowchart LR
-    A[Authorized document] --> B[Extract and normalize text]
-    B --> C[Bounded overlapping chunks]
-    C --> D[vLLM and Synthetic Data Kit]
-    D --> E[Raw QA pairs]
-    E --> F[Optional model-based curation]
-    F --> G[Deduplicate and review]
-    G --> H[Training JSONL]
-```
+![Document extraction, chunking, generation, filtering and export workflow](../assets/data/qa-pipeline.png)
+
+*End-to-end document-to-QA pipeline used in this module.*
+
 
 Use material you have permission to process and publish. The included sample text is an original short HPC explanation, so preprocessing can run without downloading a book. PDF extraction requires selectable text; scanned pages need OCR (not implemented). EPUB processing follows the spine order.
 
 ### Extract and chunk
+
+![Source spans with overlapping chunks C1, C2 and C3](../assets/data/chunk-overlap.png)
+
+*Shared context can appear in neighboring chunks; keep related content in one dataset group.*
 
 ```bash
 python scripts/book2qa.py preprocess --book examples/sample_text.md \
@@ -72,6 +70,10 @@ Uppercase filenames are placeholders. CLI output filenames depend on the SDK ver
 
 ### Export and review
 
+![Quality review checklist covering grounding, answerability, coverage, privacy and splits](../assets/data/qa-review.png)
+
+*Review generated candidates before using them as training data.*
+
 ```bash
 python scripts/book2qa.py export --workdir runs/qa --output runs/qa-pairs.jsonl
 ```
@@ -94,6 +96,10 @@ Example QA line:
 See [QA notebooks](../notebooks/README.md) for an interactive inspection lab. Use `examples/qa.jsonl` as a reviewed toy input if the GPU serving stack is unavailable.
 
 ### Scale with a Slurm array
+
+![One manifest fans out to independent Slurm tasks then merges verified results](../assets/hpc/slurm-array.png)
+
+*Each Slurm task processes a separate chunk; task execution may be concurrent.*
 
 From repository root after preprocessing, activate the **serving** environment through `HPC_VENV` or `HPC_ENV_SETUP`. Get the chunk count from the manifest, then submit a bounded array. Change partition/account to your authorized values.
 

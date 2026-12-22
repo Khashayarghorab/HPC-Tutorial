@@ -4,6 +4,10 @@ Model deployment starts with a reproducible inference contract. The reference pr
 
 ## Adapter artifacts
 
+![Base model, adapter and tokenizer converge on generation, then validation](../assets/deployment/adapter-artifacts.png)
+
+*Adapter-based inference requires a compatible base model, adapter, and tokenizer.*
+
 An adapter-only release is lightweight but requires the exact matching base model and a compatible PEFT stack. A merged checkpoint incorporates adapter updates into base weights and is much larger; redistribution still depends on the base-model license. Merging is not a way to bypass access restrictions.
 
 Preserve:
@@ -37,6 +41,10 @@ sbatch --partition="$GPU_PARTITION" scripts/slurm_infer.sbatch \
 The CLI is a sequential teaching implementation (not optimized throughput). For real batch workloads measure latency, throughput, memory, and invalid output rates. Consider batched tokenization or an appropriate serving engine after validating correctness.
 
 ## Serving considerations
+
+![Client, access gateway, model worker, validation and response](../assets/deployment/service.png)
+
+*Conceptual serving architecture; the tutorial does not deploy a production endpoint.*
 
 The QA lab uses vLLM on loopback for local inference. A service would additionally require authorized access, transport protection, resource/rate limits, input/output validation, audit logging with data minimization, and a model rollback strategy. Use cluster-approved deployment arrangements. Never directly expose an unauthenticated endpoint or send sensitive research data to an unauthorized service.
 

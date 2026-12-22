@@ -1,5 +1,11 @@
 # Changelog
 
+## Illustrated edition
+
+- Added 32 original technical PNG illustrations, a course banner, roadmap, worked schematic examples and a searchable illustration catalog.
+- Embedded illustrations in the maintained documentation with accessible descriptions and added conceptual VLM and distributed-training topics.
+- Added a reproducible Pillow-based figure generator and offline asset/link validation; original slides remain unchanged.
+
 ## Final code review
 
 - Restored the original terminal/Linux deck and added a maintained Linux essentials guide.

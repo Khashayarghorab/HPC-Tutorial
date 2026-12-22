@@ -1,5 +1,7 @@
 # High-Performance Computing for LLM Fine-Tuning
 
+![High-performance computing for AI — Linux, Slurm, LLM fine-tuning, GRPO and deployment](assets/banner.png)
+
 A practical tutorial for researchers and engineers who want to move language-model experiments from a notebook or local machine to a shared Slurm cluster. The material uses the University of Calgary's Advanced Research Computing (ARC) system as a concrete example while keeping the Python code portable.
 
 **Author:** Khashayar Ghorab · University of Calgary
@@ -17,6 +19,8 @@ The course covers synthetic QA generation, parameter-efficient supervised fine-t
 
 ## Course sequence
 
+![Learning roadmap from Linux and HPC through dataset construction, SFT, GRPO and evaluation](assets/overview/course-roadmap.png)
+
 | Module | Topic | Practical activity |
 | --- | --- | --- |
 | 0 | [Terminal and Linux](docs/00-terminal.md) | Navigate, inspect files and run commands |
@@ -31,6 +35,9 @@ The course covers synthetic QA generation, parameter-efficient supervised fine-t
 | 9 | [GRPO](docs/09-grpo.md) | Implement and inspect ordinal rewards |
 | 10 | [Evaluation](docs/10-evaluation.md) | Compare baseline, SFT and GRPO |
 | 11 | [Inference and deployment](docs/11-deployment.md) | Load adapters, validate JSON and package artifacts |
+| 12 | [Advanced concepts](docs/12-advanced-concepts.md) | Conceptual introduction to distributed training and VLMs (no runnable lab) |
+
+Explore the [illustration library](assets/README.md) for original diagrams and the reproducible figure-generation instructions.
 
 See [notebooks](notebooks/README.md) for guided labs, [slides](slides/README.md) for original lecture decks and their implementation notes, and [references](docs/references.md) for official documentation.
 
@@ -92,6 +99,7 @@ For document-based QA generation and QA-specific SFT, see [Module 6](docs/06-dat
 ```text
 HPC-Tutorial/
 ├── docs/                 # Complete written course and troubleshooting
+├── assets/               # Original technical illustrations
 ├── notebooks/            # QA, Colab, GRPO and evaluation labs
 ├── scripts/              # Data, training, inference and Slurm entry points
 ├── configs/              # SDK configuration and site setup examples

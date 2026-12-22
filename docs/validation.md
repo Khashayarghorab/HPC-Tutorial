@@ -1,6 +1,12 @@
 # Validation status
 
-## Verified locally (December 21, 2026)
+## Illustrated edition verification (December 21, 2026)
+
+- All 32 original PNG illustrations were generated and visually reviewed at thumbnail scale; the revised fan-out, inference and cluster diagrams were checked at full size.
+- All 21 CPU tests passed, including the new illustration dimensions, image linkage and documentation integrity check; Python compilation and the CPU smoke test also passed.
+- Terminal panels, diagrams and example evaluation counts are illustrative. No new hardware measurements, training results or production deployment are claimed.
+
+## Original code review (December 21, 2026)
 
 - All 20 CPU unit and repository tests passed under Python 3.12.14. They cover chunk bounds, invalid arguments, export completeness and identity, deduplication, empty curation, strict schema and ordinal rewards, invalid/missing predictions, duplicate/unknown IDs, deterministic teaching data, QA input validation, notebook structure, relative documentation links, and slide archives.
 - The CPU end-to-end smoke test passed: six chunks, six fixture QA pairs, and expected evaluation accounting. These are deterministic test fixtures, not empirical model results.

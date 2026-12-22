@@ -16,6 +16,10 @@ The default `Qwen/Qwen2.5-0.5B-Instruct` is chosen because it is relatively smal
 
 ## Prepare and train
 
+![JSONL validation through chat formatting, LoRA, SFT and artifacts](../assets/training/sft-workflow.png)
+
+*SFT training workflow in the reference implementation.*
+
 From repository root:
 
 ```bash
@@ -34,6 +38,10 @@ python scripts/sft_train.py --task qa --data examples/qa.jsonl \
 Replace the tiny QA fixture with a licensed, reviewed dataset to run a meaningful experiment. The QA CLI accepts the normalized question-answer, Alpaca, and two-turn ChatML formats exported by Module 6.
 
 ## Implementation
+
+![System and user prompt loss masked; assistant completion trained](../assets/training/sft-loss-mask.png)
+
+*Completion-only loss targets assistant tokens while retaining prompt context.*
 
 The script validates input, maps each record to conversational `prompt` and `completion`, then uses the tokenizer's chat template. It checks the token length before training and fails if the example exceeds the configured budget. Do not replace a model's actual chat template with a guessed generic template.
 

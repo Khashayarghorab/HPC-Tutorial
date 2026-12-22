@@ -4,6 +4,10 @@ A fair comparison uses the same held-out examples, model revision, chat prompt a
 
 ## Generate and score predictions
 
+![One fixed split branches to base, SFT and GRPO evaluation](../assets/evaluation/fair-comparison.png)
+
+*Every variant is evaluated independently on the same expected records.*
+
 ```bash
 python scripts/infer.py --data runs/demo/id_test.jsonl \
   --out runs/predictions/base-id.jsonl
@@ -21,6 +25,10 @@ done
 Repeat using `ood_test.jsonl` with distinct output names. The CLI uses greedy generation, one raw completion per ID, and a fixed max-new-token limit. It keeps malformed text so the evaluator sees failures rather than silently normalizing them. For a real comparison set a common immutable `--revision` for base inference and training, plus a fixed seed when sampling is used.
 
 ## Metrics
+
+![Five ordinal true-label rows and six columns including invalid or missing predictions](../assets/evaluation/confusion-matrix.png)
+
+*Illustrative confusion matrix only; the counts are not experimental results.*
 
 Let N be all expected test records, including missing responses. Let V be schema-valid predictions.
 

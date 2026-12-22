@@ -4,6 +4,14 @@ GRPO is a reinforcement-learning method for language models. For each prompt, it
 
 ## Reference reward design
 
+![Reward components and maximum score for the fictional task](../assets/training/reward-design.png)
+
+*Illustrative reward contract used by the course scripts.*
+
+![One prompt leads to four completions with example reward values](../assets/training/grpo-group.png)
+
+*Illustrative response group: relative reward scores drive the update, not reported model performance.*
+
 The task is fictional ordinal classification. Each completion is parsed as strict JSON with the exact required keys and valid types. Invalid output receives zero reward. A valid schema receives 0.2; accuracy uses ordinal label distance independently for likelihood and impact:
 
 | Absolute difference in label index | Per-field reward |

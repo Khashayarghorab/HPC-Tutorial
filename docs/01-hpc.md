@@ -4,17 +4,10 @@ HPC is a shared computational infrastructure. Clusters distribute work across ne
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A[Laptop or terminal] --> B[Login node]
-    B --> C[Slurm scheduler]
-    C --> D[CPU compute node]
-    C --> E[GPU compute node]
-    B --> F[(Shared persistent storage)]
-    D --> F
-    E --> F
-    E --> G[(Job scratch)]
-```
+![Workstation, login node, Slurm, compute nodes and shared storage](../assets/hpc/cluster-architecture.png)
+
+*An HPC cluster separates login work, scheduling, compute resources, and shared storage.*
+
 
 | Component | Purpose | Typical work |
 | --- | --- | --- |
@@ -29,6 +22,10 @@ Avoid training, large preprocessing, installation builds or running long-lived s
 
 ## Local machine, notebook platform, and HPC
 
+![Comparison of ARC, Colab, DGX Spark and a local GPU](../assets/hpc/compute-environments.png)
+
+*Select the compute platform according to the resources and operating constraints.*
+
 | Environment | Advantages | Limitations |
 | --- | --- | --- |
 | Local | Immediate feedback, no queue, full control | Limited hardware and uptime |
@@ -36,6 +33,14 @@ Avoid training, large preprocessing, installation builds or running long-lived s
 | Slurm HPC | Shared accelerators, batch jobs, repeatability | Queue delays, resource limits, site-specific policies |
 
 ## Resource vocabulary
+
+![Schematic comparing fewer CPU cores with many GPU parallel execution units](../assets/gpu/cpu-vs-gpu.png)
+
+*Conceptual CPU and GPU layouts, not literal chip designs.*
+
+![16-bit model weight storage examples and additional training memory components](../assets/gpu/memory-budget.png)
+
+*Model weights are only one component of total training memory.*
 
 - **CPU cores:** tokenization, file reading, preprocessing and workers.
 - **System RAM:** host memory requested with `--mem`; it is not GPU memory.

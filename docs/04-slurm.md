@@ -4,6 +4,10 @@ A Slurm allocation reserves CPUs, memory, GPUs and a wall-time budget. Batch scr
 
 ## First CPU job
 
+![Slurm lifecycle from submission to pending, running, finished and review](../assets/hpc/slurm-lifecycle.png)
+
+*A job exiting the queue is not sufficient evidence that it succeeded.*
+
 Create `cpu.sbatch` locally:
 
 ```bash
@@ -45,6 +49,10 @@ exit
 For systems using `salloc`, follow the site's instructions and start an `srun` job step if needed; allocation itself does not necessarily move the shell to a compute node.
 
 ## Batch template
+
+![Illustrative annotated sbatch job directives](../assets/hpc/sbatch-resources.png)
+
+*Example resource directives: host RAM and GPU VRAM are different resources.*
 
 The repository includes GPU templates for SFT, GRPO, inference, and QA arrays. Submit from the repository root and set either:
 - `HPC_VENV`: absolute path to an existing venv; or

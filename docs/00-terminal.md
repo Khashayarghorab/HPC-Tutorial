@@ -4,6 +4,14 @@ The shell is a text interface for working with files and running commands on Lin
 
 ## Navigate and inspect
 
+![Illustrative Linux terminal showing pwd, mkdir, cd and ls](../assets/terminal/session.png)
+
+*Illustrative shell session: practice navigation in your own working directory.*
+
+![Root to home to project scripts directory path](../assets/terminal/paths.png)
+
+*Absolute and relative paths identify locations in the filesystem.*
+
 ```bash
 pwd                    # current working directory
 ls -lah                # filenames, including hidden files

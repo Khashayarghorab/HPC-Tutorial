@@ -28,6 +28,10 @@ For only plain text, smoke tests, and metrics, Python alone is sufficient. Insta
 
 ## Training environment
 
+![Layered GPU driver, PyTorch, Transformers, PEFT, TRL and project dependencies](../assets/hpc/environment-stack.png)
+
+*The training stack depends on compatible hardware, drivers and software versions.*
+
 Use a separate Python 3.10 or 3.11 environment (recommended for the pinned teaching stack). On a compute allocation, create and activate it:
 
 ```bash
@@ -67,6 +71,10 @@ PY
 An installed CUDA toolkit is not always required by a PyTorch wheel (the wheel may bundle runtime libraries); the driver still must support them. Avoid loading conflicting toolkit modules. BF16 is selected by scripts only when the GPU reports support.
 
 ## Serving environment (optional)
+
+![Separate CPU data, training, serving and notebook environments](../assets/hpc/environment-isolation.png)
+
+*Use separate environments to avoid conflicting accelerator-library dependencies.*
 
 Follow the [vLLM installation guide](https://docs.vllm.ai/en/latest/getting_started/installation/) for your GPU and installed driver. In a separate clean environment, install `synthetic-data-kit` and `requirements-data.txt`, and confirm the CLI versions. Choose an explicitly supported vLLM build.
 

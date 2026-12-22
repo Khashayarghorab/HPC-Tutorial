@@ -1,0 +1,2 @@
+# Optional: regenerate the original tutorial illustrations.
+Pillow>=11,<14

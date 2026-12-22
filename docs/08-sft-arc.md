@@ -4,6 +4,10 @@ The Python training logic remains identical to Module 7. Only resource allocatio
 
 ## Before submission
 
+![Prepare, transfer, submit, monitor and preserve an ARC experiment](../assets/training/arc-sft.png)
+
+*The same Python trainer runs inside an allocated GPU job.*
+
 1. Transfer the repository and permitted datasets using the procedure in [Module 2](02-arc-access.md).
 2. Install the training environment once using [Module 3](03-environments.md).
 3. Choose a GPU partition and any account required by RCS. Do not assume a fixed partition is available.
