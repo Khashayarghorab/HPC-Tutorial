@@ -3,7 +3,7 @@
 ![High-performance computing for AI — Linux, Slurm, LLM fine-tuning, GRPO and deployment](assets/banner.png)
 
 <div align="center">
-  <a href="https://youtu.be/cfIj_1bTOeE"><img src="https://i.ytimg.com/vi/cfIj_1bTOeE/mqdefault.jpg" width="320" alt="Play the HPC Tutorial video on YouTube"></a>
+  <a href="https://youtu.be/cfIj_1bTOeE"><img src="https://i.ytimg.com/vi/cfIj_1bTOeE/maxresdefault.jpg" width="100%" alt="Play the HPC Tutorial video on YouTube"></a>
   <br>
   <strong><a href="https://youtu.be/cfIj_1bTOeE">▶ Watch on YouTube · HPC Tutorial in 45 seconds</a></strong>
 </div>
