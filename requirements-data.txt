@@ -1,0 +1,5 @@
+# Optional document readers and SDK configuration; plain-text lab has no dependencies.
+pypdf>=5.0,<7
+EbookLib>=0.18,<1
+beautifulsoup4>=4.12,<5
+PyYAML>=6,<7

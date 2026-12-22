@@ -1,0 +1,34 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.cache/
+# Private source data, artifacts and cluster logs
+/data/
+/runs/
+/outputs/
+/logs/
+/models/
+/checkpoints/
+/results/
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+*.out
+*.err
+.DS_Store
+Thumbs.db
+
+.venv-*/
+serving-environment.txt

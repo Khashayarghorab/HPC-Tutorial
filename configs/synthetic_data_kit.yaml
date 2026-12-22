@@ -1,0 +1,13 @@
+# Template for manual SDK use. For book2qa.py generate, a per-chunk config is written.
+llm:
+  provider: vllm
+vllm:
+  api_base: http://127.0.0.1:8000/v1
+  model: Qwen/Qwen2.5-0.5B-Instruct
+generation:
+  temperature: 0.2
+  max_tokens: 2048
+  num_pairs: 5
+curate:
+  threshold: 8.0
+  temperature: 0.1

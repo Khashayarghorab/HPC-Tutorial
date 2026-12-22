@@ -1,0 +1,4 @@
+{"question":"What is a cluster node?","answer":"A node is one computer in a networked computing cluster."}
+{"question":"Which command submits a Slurm batch script?","answer":"The sbatch command submits a batch job script."}
+{"question":"What does LoRA train?","answer":"LoRA trains small low-rank adapter matrices while keeping base weights frozen."}
+{"question":"Why use a held-out dataset?","answer":"A held-out dataset measures performance on examples not used for training."}

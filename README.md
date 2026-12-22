@@ -1,61 +1,114 @@
-# Fine-tuning language models on UCalgary ARC
-A hands-on HPC tutorial for researchers who know basic Python and are new to shared GPU clusters. Start with a CPU-only batch job, build question–answer examples, then train a small LoRA adapter and compare its answers with the original model.
+# High-Performance Computing for LLM Fine-Tuning
 
-| Lab | What you do | Evidence of completion |
+A practical tutorial for researchers and engineers who want to move language-model experiments from a notebook or local machine to a shared Slurm cluster. The material uses the University of Calgary's Advanced Research Computing (ARC) system as a concrete example while keeping the Python code portable.
+
+**Author:** Khashayar Ghorab · University of Calgary
+
+The course covers synthetic QA generation, parameter-efficient supervised fine-tuning (SFT), group relative policy optimization (GRPO), evaluation, and batch inference. It includes runnable scripts, reproducible teaching datasets, notebooks, job templates, and the original lecture slides as supplementary context.
+
+## Learning objectives
+
+- Distinguish login nodes, compute nodes, modules, environments, GPU memory, and shared storage.
+- Submit, monitor, and troubleshoot Slurm jobs and job arrays.
+- Convert authorized documents into QA datasets with text extraction, chunking, Synthetic Data Kit, and vLLM.
+- Fine-tune an instruction model with LoRA using Hugging Face TRL.
+- Continue training with rule-based GRPO rewards and inspect the trade-offs.
+- Evaluate raw model output on independent splits and deploy adapters for batch inference.
+
+## Course sequence
+
+| Module | Topic | Practical activity |
 | --- | --- | --- |
-| 1. Connect and transfer | Sign in, locate files, distinguish login and compute nodes | Locate your project from a new shell |
-| 2. Submit a CPU job | Request resources, inspect output and accounting | A completed job ID and log |
-| 3. Prepare data | Inspect question–answer records and keep evaluation prompts separate | A validated dataset |
-| 4. Train on a GPU | Stage a model, submit a Slurm job and save an adapter | Adapter directory and training log |
-| 5. Evaluate | Generate baseline and adapted responses to identical prompts | A JSONL comparison you can score |
-| Extension | Turn a longer document into candidate Q&A with vLLM | A curated set of grounded examples |
+| 0 | [Terminal and Linux](docs/00-terminal.md) | Navigate, inspect files and run commands |
+| 1 | [HPC fundamentals](docs/01-hpc.md) | Inspect nodes and request CPU/GPU resources |
+| 2 | [Accessing ARC](docs/02-arc-access.md) | SSH, data transfer, storage |
+| 3 | [Software environments](docs/03-environments.md) | Create isolated Python environments |
+| 4 | [Slurm](docs/04-slurm.md) | Run, monitor, and diagnose jobs |
+| 5 | [LLMs and fine-tuning](docs/05-llms.md) | Compare prompting, RAG, SFT and GRPO |
+| 6 | [Dataset construction](docs/06-data.md) | Extract text, generate/correct QA, build structured examples |
+| 7 | [SFT on Colab and locally](docs/07-sft.md) | Train a LoRA adapter |
+| 8 | [SFT on ARC](docs/08-sft-arc.md) | Submit single-GPU Slurm training |
+| 9 | [GRPO](docs/09-grpo.md) | Implement and inspect ordinal rewards |
+| 10 | [Evaluation](docs/10-evaluation.md) | Compare baseline, SFT and GRPO |
+| 11 | [Inference and deployment](docs/11-deployment.md) | Load adapters, validate JSON and package artifacts |
 
-## 1. Connect and transfer
-You need an ARC account and access to a GPU partition for labs 4–5. From off campus, connect to the university VPN. From a terminal (PowerShell, macOS, or Linux), enter `ssh YOUR_USERNAME@arc.ucalgary.ca`. Open OnDemand is the browser alternative. Its terminal is useful for shell commands. Request compute resources before running a notebook that uses a GPU.
+See [notebooks](notebooks/README.md) for guided labs, [slides](slides/README.md) for original lecture decks and their implementation notes, and [references](docs/references.md) for official documentation.
 
-Download this repository to your own computer. From its parent directory, copy it with `scp -r HPC-Tutorial YOUR_USERNAME@arc-dtn.ucalgary.ca:~/` (adjust the folder name if you unzipped a GitHub download). On ARC run `cd ~/HPC-Tutorial && pwd && ls`. Use the login node to edit files, inspect the queue and submit jobs. The scheduler assigns the compute node. See [ARC access instructions](https://rcs.ucalgary.ca/Connecting_to_RCS_HPC_Systems).
+## Quick start (no GPU required)
 
-## 2. Run a first batch job
-From the repository root:
+Clone this repository (authorized access is required if it is private), then use Python 3.10-3.12 in its root.
+
 ```bash
-sbatch jobs/hello.sbatch
-squeue -u "$USER"
+git clone https://github.com/Khashayarghorab/HPC-Tutorial.git
+cd HPC-Tutorial
 ```
-Record the numeric job ID. Replace 12345 with it in `cat slurm-12345.out` and `sacct -j 12345 --format=JobID,State,Elapsed,ExitCode`. Submission only means Slurm accepted the request. A successful log contains the allocated hostname and the number of validated examples. Use `scancel 12345` to cancel your own job. Without ARC, run `python lab.py validate` locally with Python 3.10 or later.
 
-## 3. Build a training dataset
-Open `data/train.jsonl`. Each line is one JSON object with a question and an answer. The supplied examples teach a fictional lab's naming rules. Read this source policy: **prefix experiment IDs with LARK; store notes in field-notes; mark reviewed runs CHECKED.** Add two questions in your own words and check that each answer follows the policy. Run the validator again. Training uses only the train file. The separate evaluation questions test paraphrases of these same rules. They do not test generalization to a new document.
-
-For longer source material, follow [the document-to-Q&A workshop notebook](notebooks/document-to-qa.ipynb). Treat it as a separate advanced lab with its own dependencies. Start with a document you can share, inspect chunks, generate candidate questions, and verify every answer against its passage. For multiple documents split by source **before** generating variants so near-duplicate passages do not span training and evaluation.
-
-## 4. Prepare the environment and train
-On Linux use a Python 3.10 or 3.11 environment with a CUDA-compatible PyTorch installation. On ARC use `module avail` to identify supported Python and GPU software. Follow local procedures for installing packages and staging downloads. From the project root on an appropriate setup node:
 ```bash
-python -m venv --system-site-packages .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -c "import torch; print(torch.__version__, torch.version.cuda)"
-python -c "from huggingface_hub import snapshot_download; snapshot_download('HuggingFaceTB/SmolLM2-135M-Instruct', local_dir='base-model')"
-sinfo -o '%P %G %l'
+python -m unittest discover -s tests -v
+python scripts/smoke_test.py --out runs/smoke
 ```
-Stage the model before submission so the job can read it offline. If the cluster cannot download it, download it on another machine and transfer the directory. Choose a partition that grants your account one GPU and supply its actual name:
+
+The smoke test uses original sample text and deterministic fixtures. It exercises chunking, QA export, split generation and evaluation, but it **does not** run an LLM or establish model quality. Choose a new output directory for each run.
+
+## End-to-end GPU example
+
+On a machine with a compatible NVIDIA GPU, follow [environment setup](docs/03-environments.md) first. The reference model is the small public `Qwen/Qwen2.5-0.5B-Instruct`; the original lectures use Llama examples, which can be substituted with an appropriate instruction model and hardware.
+
 ```bash
-sbatch --partition=YOUR_GPU_PARTITION jobs/finetune.sbatch
+python scripts/create_demo_data.py --out runs/demo
+
+# 1. Base predictions
+python scripts/infer.py --data runs/demo/id_test.jsonl \
+  --out runs/predictions/base-id.jsonl
+
+# 2. Supervised training
+python scripts/sft_train.py --data runs/demo/train.jsonl \
+  --out outputs/sft --steps 20
+
+python scripts/infer.py --data runs/demo/id_test.jsonl --adapter outputs/sft \
+  --out runs/predictions/sft-id.jsonl
+
+# 3. Reward optimization, starting from SFT
+python scripts/grpo_train.py --data runs/demo/train.jsonl \
+  --sft-adapter outputs/sft --out outputs/grpo --steps 20
+
+python scripts/infer.py --data runs/demo/id_test.jsonl --adapter outputs/grpo \
+  --out runs/predictions/grpo-id.jsonl
+
+# 4. Compare predictions with labels
+for stage in base sft grpo; do
+  python scripts/evaluate.py --data runs/demo/id_test.jsonl \
+    --predictions "runs/predictions/${stage}-id.jsonl" \
+    --out "results/${stage}-id.json"
+done
 ```
-Adapt the GPU request to your partition if it requires a GPU type or account. The script requests one GPU, two CPU cores, 8 GB host memory and 30 minutes as starting values. It runs training followed by evaluation. LoRA updates small matrices attached to query and value projections while the base model stays frozen. The training loss ignores prompt tokens and scores the answer plus its end token. See [RCS job submission guidance](https://rcs.ucalgary.ca/Running_jobs).
 
-## 5. Inspect and interpret results
-Read the log for GPU name, trainable parameter count and epoch loss. The job writes to `runs/JOB_ID/`. Open `comparison.jsonl`: each row contains the prompt, expected answer and both generated answers. Score each response against the source rule (1 correct, 0 incorrect); accept equivalent wording. Report both totals, number of questions, model, GPU and elapsed time. Keep one example where training failed to help. Three examples demonstrate the workflow; they cannot establish model quality. For a larger study, reserve a development split for tuning and keep a final test set untouched.
+Repeat inference and evaluation on `ood_test.jsonl`, using the same checkpoint and decoding settings. The example uses a **fictional ordinal classification task** to demonstrate engineering workflows. It is not a real construction-safety risk assessment or scientific benchmark. The small dataset and limited training steps are for plumbing and debugging rather than a performance claim.
 
-## Diagnose common failures
-| Symptom | Check and action |
-| --- | --- |
-| SSH times out | Verify VPN or campus network and hostname. |
-| Job stays pending | Inspect `squeue -j JOB_ID -o '%T %R'` for the reason. Check partition eligibility and requested time. |
-| CUDA unavailable | Check allocated GPU in the job log and CUDA support in the active PyTorch installation. |
-| Model missing | Confirm `base-model/config.json` exists from the project root. |
-| Time limit or memory failure | Inspect job state with sacct. Identify whether host RAM, GPU memory or elapsed time caused the failure before changing the request. |
-| Adapter answers look unchanged | Inspect individual responses and training loss. Increase the variety of verified examples and compare on a separate development set. |
+For document-based QA generation and QA-specific SFT, see [Module 6](docs/06-data.md) and [Module 7](docs/07-sft.md). These are distinct from the structured task used in GRPO; only the structured task has verifiable ordinal labels.
 
-## Portfolio exercise
-Publish your own run summary with the software versions, scheduler request, elapsed time, dataset size, evaluation rubric and one paired response. Remove account identifiers from logs. The repository includes teaching inputs and scripts; measured ARC results require a completed run.
+## Repository layout
+
+```text
+HPC-Tutorial/
+├── docs/                 # Complete written course and troubleshooting
+├── notebooks/            # QA, Colab, GRPO and evaluation labs
+├── scripts/              # Data, training, inference and Slurm entry points
+├── configs/              # SDK configuration and site setup examples
+├── examples/             # Public, original teaching inputs
+├── slides/               # Original workshop decks and implementation notes
+├── tests/                # CPU-only unit/regression checks
+├── .github/workflows/    # Automated CPU checks
+├── requirements-*.txt    # Separate data, training and notebook dependencies
+└── LICENSE
+```
+
+## Reproducibility and scope
+
+The training recipe targets TRL 0.23.0, one process and one GPU. The data and evaluation layer runs without GPU packages. The SDK and vLLM are optional and should use their own environment. Cluster-specific partitions, accounts, CUDA builds, quotas, and policies must be checked on your system. The CPU checks do not certify GPU, Slurm or SDK execution; see [validation status](docs/validation.md).
+
+Do not commit private datasets, API tokens, model weights or large checkpoints. Use model/data sources with suitable permissions. Model and source licenses remain independent of the repository license.
+
+## License
+
+[MIT](LICENSE). The included lecture decks are supplied by the author; upstream software and any model or dataset used with the tutorial retain their own terms.
